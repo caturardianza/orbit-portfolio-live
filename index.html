@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08121d">
+  <meta name="description" content="Portofolio interaktif Catur Ardianza, proyek, perjalanan, dan eksperimen web.">
+  <title>Catur Ardianza — Orbit</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Lewati navigasi</a>
+  <header class="topbar">
+    <a class="brand" href="#intro" aria-label="Orbit, beranda"><span class="brand-mark" aria-hidden="true"></span><span>ARDIANZA<span class="brand-dot">.</span><small>PORTFOLIO</small></span></a>
+    <nav class="navlinks" aria-label="Navigasi utama"><a href="#intro">Beranda</a><a href="#world">Eksplorasi</a><a href="#projects">Proyek</a><a href="#contact">Kontak</a></nav>
+    <div class="top-actions"><span class="location"><i></i> Indonesia</span><button class="menu-button" type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="Buka menu"><span></span><span></span></button></div>
+  </header>
+  <div class="menu-overlay" id="site-menu" hidden><div class="menu-inner"><div><p class="eyebrow">Navigasi</p><h2>Jelajahi<br>portofolio.</h2></div><nav id="menu-links" aria-label="Seluruh halaman"></nav></div></div>
+  <main id="content" tabindex="-1"><div class="loading-panel"><span class="loader"></span><p>Memuat portofolio…</p></div></main>
+  <footer class="site-footer"><span>© <span id="year"></span> <span id="footer-name">Catur Ardianza</span></span><span id="runtime-label">ORBIT / PORTFOLIO</span><a href="#intro">Kembali ke atas ↑</a></footer>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button class="dialog-close" type="button" data-close aria-label="Tutup">×</button><div id="dialog-body"></div></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Aktifkan JavaScript untuk menggunakan navigasi interaktif.</p></noscript>
+</body>
+</html>
