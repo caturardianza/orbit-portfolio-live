@@ -37,7 +37,8 @@
       if(!track||!original)return;
       const gap=parseFloat(getComputedStyle(track).columnGap)||0, width=original.getBoundingClientRect().width+gap;
       if(width<=0)return;
-      const copies=Math.max(1,Math.ceil(rail.clientWidth/width)+1);
+      const viewport=Math.min(rail.clientWidth,window.innerWidth);
+      const copies=Math.max(1,Math.ceil(viewport/width)+1);
       const duplicates=$$('.skill-duplicate',track);
       if(duplicates.length!==copies){
         duplicates.forEach(n=>n.remove());

@@ -137,3 +137,7 @@ html[lang="en"] .hero-title{font-size:clamp(42px,9.55vw,134px)}
 .cover-board .disc-2{background:#f5c450;box-shadow:inset 0 -3px 0 #bd852b}
 .cover-editorial{background:linear-gradient(135deg,#1a3f35,#294e3f 65%,#d4c9ae)}
 .cover-editorial>i{background:#f4edda}.cover-editorial>b{background:#94ad93}.cover-editorial>em{background:#cdbd93}
+
+/* Marquees are constrained to their viewport, never to their max-content tracks. */
+.skill-marquees{grid-template-columns:minmax(0,1fr);min-width:0}
+.skill-group,.skill-marquee{min-width:0;max-width:100%}
