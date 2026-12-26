@@ -22,7 +22,7 @@
   const maps = c.mapsUrl && safeUrl(c.mapsUrl);
   if (maps && !c.sample) { $('#maps').href = maps; $('#maps').hidden = false; $('#venue-detail').hidden = true; }
   else { $('#maps').hidden = true; $('#venue-detail').hidden = false; }
-  $('#venue-detail').onclick = () => $('#venue-dialog').showModal();
+  $('#venue-detail').onclick = () => $('#venue-dialog').showModal(); document.querySelectorAll('.event-location').forEach(b=>b.onclick=()=>$('#venue-dialog').showModal());
   $('#close-venue').onclick = () => $('#venue-dialog').close();
   $('#venue-dialog').addEventListener('click',e => {if(e.target === $('#venue-dialog')) $('#venue-dialog').close()});
   $('#copy-address').onclick = async () => {try {await navigator.clipboard.writeText(c.venue+', '+c.address);toast('Alamat ilustrasi disalin.')}catch{toast('Salin alamat secara manual.')}};
@@ -82,31 +82,39 @@
     card.addEventListener('pointermove', e => { if (reduced || e.pointerType !== 'mouse') return; const r = card.getBoundingClientRect(); card.style.transform = `perspective(1000px) rotateX(${-(e.clientY-r.top-r.height/2)/45}deg) rotateY(${(e.clientX-r.left-r.width/2)/35}deg)`; });
     card.addEventListener('pointerleave', () => card.style.transform = '');
   });
-  let audio, timer, playing = false, note = 0;
-  const notes = [261.63,329.63,392,440,392,329.63,293.66,329.63,261.63,392,523.25,440,392,329.63,293.66,261.63];
-  function chime() {
-    if (!audio || audio.state !== 'running') return;
-    const osc = audio.createOscillator(), overtone = audio.createOscillator(), gain = audio.createGain();
-    const t = audio.currentTime, f = notes[note++ % notes.length];
-    osc.type = 'sine'; osc.frequency.value = f; overtone.type = 'sine'; overtone.frequency.value = f * 2;
-    gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(.035,t+.025); gain.gain.exponentialRampToValueAtTime(.0001,t+2.6);
-    osc.connect(gain); overtone.connect(gain); gain.connect(audio.destination); osc.start(t); overtone.start(t); osc.stop(t+2.7); overtone.stop(t+2.7);
-    osc.onended = () => { osc.disconnect(); overtone.disconnect(); gain.disconnect(); };
+  const audio = $('#gamelan');
+  let playing = false;
+  audio.volume = .52;
+  function updateMusic(){
+    playing=!audio.paused;
+    $('#music').setAttribute('aria-pressed',String(playing));
+    $('#music').setAttribute('aria-label',playing?'Jeda musik':'Putar musik');
+    $('#music').textContent=playing?'':'♫';
   }
-  async function toggleMusic() {
-    try {
-      if (!audio) { const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return; audio = new Audio(); }
-      if (playing) { clearInterval(timer); await audio.suspend(); playing = false; }
-      else { await audio.resume(); playing = true; chime(); timer = setInterval(chime, 850); }
-      $('#music').setAttribute('aria-pressed', String(playing)); $('#music').setAttribute('aria-label', playing ? 'Jeda musik' : 'Putar musik');
-    } catch { toast('Musik belum dapat diputar di browser ini.'); }
+  audio.addEventListener('play',updateMusic);audio.addEventListener('pause',updateMusic);
+  async function toggleMusic(){
+    try{ if(!audio.paused)audio.pause();else await audio.play();updateMusic(); }
+    catch {updateMusic();toast('Musik belum dapat diputar. Coba tombol musik.');}
   }
-  $('#music').onclick = toggleMusic;
+  $('#music').onclick=toggleMusic;
+  $('#scroll-top').onclick=()=>window.scrollTo({top:0,behavior:reduced?'instant':'smooth'});
+  // Fictional wishes rendered in this page's memory; nothing sent or persisted.
+  let totalWishes=0;
+  $('#wish-form').onsubmit=e=>{
+    e.preventDefault();
+    const n=$('#wish-name').value.trim(),msg=$('#wish-text').value.trim();
+    if(!n||!msg)return;
+    const item=document.createElement('article');item.className='wish-entry';
+    const name=document.createElement('strong');name.textContent=n;
+    const text=document.createElement('p');text.textContent=msg;
+    item.append(name,text);$('#wish-list').prepend(item);$('#wish-count').textContent=(++totalWishes)+' ucapan';
+    e.target.reset();toast('Ucapan ditampilkan sementara.');
+  };
   $('#open').onclick = () => {
-    $('#cover').classList.add('opening-out'); $('#open').disabled = true;
+    $('#cover').classList.add('opening-out'); $('#open').disabled = true; if(audio.paused)audio.play().then(updateMusic).catch(updateMusic);
     setTimeout(() => { $('#cover').hidden = true; $('#main').inert = false; document.body.classList.remove('locked'); $('.monogram').focus({preventScroll:true}); }, reduced ? 0 : 1600);
   };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) toggleMusic(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !audio.paused) audio.pause(); });
   if (!reduced) {
     const canvas = $('#particles'), ctx = canvas.getContext('2d'); let w, h, frame = 0;
     const dots = Array.from({length:32}, () => ({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.4,s:Math.random()*.0002+.00008}));
