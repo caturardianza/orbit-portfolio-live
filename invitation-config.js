@@ -8,7 +8,7 @@ window.WEDDING = {
   akadTime: '09.00 – 10.00 WIB', receptionTime: '11.00 – 14.00 WIB',
   venue: 'Pendopo Taman Laras',
   address: 'Jl. Kembang Senja No. 27, Bandung, Jawa Barat (alamat fiktif)',
-  mapsUrl: '', whatsapp: '', photos: [],
+  mapsUrl: '', whatsapp: '', photos: ['invitation-crimson-couple.webp','invitation-crimson-story.webp'],
   gift: { bank: '', account: '', name: '' },
   sample: true
 };

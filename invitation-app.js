@@ -39,11 +39,11 @@
   });
   const gallery = $('#gallery-grid');
   if (c.photos.length) {
-    $('#gallery-note').hidden = true;
+    $('#gallery-note').hidden = !c.sample;
     c.photos.forEach((src, i) => {
       if (!safeUrl(src) && location.protocol !== 'file:') return;
       const button = document.createElement('button'); button.className = 'gallery-photo reveal'; button.setAttribute('aria-label', 'Perbesar foto ' + (i + 1));
-      const img = document.createElement('img'); img.src = src; img.alt = `Kenangan ${c.groom} & ${c.bride} ${i + 1}`; img.loading = 'lazy'; button.append(img);
+      const img = document.createElement('img'); img.src = src; img.alt = `${c.sample ? 'Potret ilustratif' : 'Kenangan'} ${c.groom} & ${c.bride} ${i + 1}`; img.loading = 'lazy'; button.append(img);
       button.onclick = () => { $('#lightbox img').src = src; $('#lightbox').showModal(); }; gallery.append(button);
     });
   } else {
