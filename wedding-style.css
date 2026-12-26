@@ -801,3 +801,34 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .demo-banner span{font-size:12px;display:block;color:#725a40}
 .demo-banner button{flex-shrink:0;font-size:12px;padding:9px 12px}
 @media(max-width:480px){.demo-banner{flex-direction:column;align-items:flex-start}.demo-banner button{align-self:flex-start}}
+/* Status colors: readable text and dot cues keep distinctions clear without relying on color alone. */
+.status-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;width:max-content;white-space:nowrap;font-size:12px;font-weight:700;line-height:1.3;padding:6px 10px;border-radius:999px;border:1px solid var(--badge-border);color:var(--badge-ink);background:var(--badge-bg);box-shadow:0 3px 9px -4px var(--badge-shadow)}
+.status-badge i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--badge-dot)}
+.tone-rose{--badge-bg:#fce9e8;--badge-border:#f1cfcc;--badge-ink:#943e47;--badge-dot:#c66b73;--badge-shadow:#b35b6260}
+.tone-amber{--badge-bg:#fff1d5;--badge-border:#f0dfb5;--badge-ink:#805920;--badge-dot:#cc9845;--badge-shadow:#b68b4160}
+.tone-sky{--badge-bg:#e8f1fb;--badge-border:#d0e1f4;--badge-ink:#365e8b;--badge-dot:#6d98c9;--badge-shadow:#6d91b760}
+.tone-green{--badge-bg:#e6f3e8;--badge-border:#cce1d0;--badge-ink:#356447;--badge-dot:#6b9a76;--badge-shadow:#62896a60}
+.tone-slate{--badge-bg:#eef0f1;--badge-border:#dfe3e7;--badge-ink:#5b6470;--badge-dot:#929ba5;--badge-shadow:#8a909660}
+.tone-lavender{--badge-bg:#f0eafa;--badge-border:#e0d5f0;--badge-ink:#6d4d92;--badge-dot:#a28ac8;--badge-shadow:#9676ba60}
+td .status-badge{vertical-align:middle}
+.task .status-badge{flex-shrink:0;margin-left:auto}
+.row-actions{white-space:nowrap;min-width:104px}
+.action-icon{width:37px;height:37px;padding:8px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid transparent;transition:transform .15s,background .15s,box-shadow .15s}
+.action-icon:hover{transform:translateY(-1px);border-radius:11px}
+.action-icon svg{width:17px;height:17px;color:inherit;stroke-width:1.9}
+.action-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.action-edit{background:#e7effb;color:#426a9a;border-color:#d3e2f5;box-shadow:0 3px 7px #5e87b21b;margin-right:7px}
+.action-edit:hover{background:#d8e7f8;box-shadow:0 4px 10px #5e87b235}
+.action-delete{background:#fbe9e9;color:#ad4a53;border-color:#efd0d3;box-shadow:0 3px 7px #ad4a531b}
+.action-delete:hover{background:#f6d8da;box-shadow:0 4px 10px #ad4a5335}
+.action-complete{background:#e7f2e8;color:#487957;border-color:#d5e6d8;box-shadow:0 3px 7px #4879571b}
+.action-complete:hover{background:#d6ebd8}
+.action-create{background:#3f6d52;color:#fff;border-color:#3f6d52;box-shadow:0 4px 10px #3f6d522c}
+.action-create:hover{background:#31583f;box-shadow:0 6px 14px #3f6d523b}
+.action-create-ghost{background:#e8f3e9;color:#3b6c4b;border:1px solid #cde2d0;padding:9px 13px;border-radius:11px;font-weight:650}
+.action-create-ghost:hover{background:#d8ebda;border-radius:11px}
+.action-export{background:#eaf0f9;color:#42658c;border-color:#d5e2f2}
+.action-export:hover{background:#dde9f7}
+.primary.danger-confirm{background:#b84e57;border-color:#b84e57;color:#fff}
+.primary.danger-confirm:hover{background:#9e3943}
+@media(max-width:700px){.row-actions{align-items:center;gap:8px}.row-actions .action-edit{margin-right:0}.status-badge{font-size:11px;padding:5px 8px}.task .status-badge{margin-left:0;max-width:90px}.action-icon{width:36px;height:36px}}

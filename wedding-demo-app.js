@@ -39,6 +39,19 @@ let data,
 function empty() {
   return Object.fromEntries(Object.keys(W).map((k) => [k, []]));
 }
+// Visual status vocabulary shared by both planner entry points.
+const statusTone = Object.freeze({
+  "Tinggi":"rose","Sedang":"amber","Rendah":"sky",
+  "Belum":"slate","Proses":"amber","Selesai":"green",
+  "Survei":"slate","Booking":"sky","Lunas":"green",
+  "Dicari":"slate","Dibeli":"lavender","Dikemas":"green",
+  "Lengkap":"green","Menunggu":"amber","Hadir":"green","Tidak hadir":"rose",
+  "Pengeluaran":"rose","Tabungan":"green","CPP":"sky","CPW":"lavender","Bersama":"green"
+});
+function statusBadge(value){
+  const tone=Object.hasOwn(statusTone,value)?statusTone[value]:"slate";
+  return '<span class="status-badge tone-'+tone+'"><i aria-hidden="true"></i>'+esc(value)+'</span>';
+}
 function toast(s) {
   clearTimeout(timer);
   $("output").textContent = s;
@@ -107,8 +120,8 @@ function render() {
     ic("CalendarDays") +
     date(day) +
     ic("Pencil") +
-    '</button></header><div class="demo-banner"><div><strong>✦ MODE DEMO PORTOFOLIO</strong><span>Data pernikahan sepenuhnya fiktif. Perubahan sementara; jangan masukkan data pribadi.</span></div><button class="secondary" data-action="reset">Reset simulasi</button></div><div id="body"></div><footer>' +
-    "DEMO · Data ilustrasi · Perubahan sementara, tidak tersimpan" +
+    '</button></header><div id="body"></div><footer>' +
+    "Data ilustrasi · Perubahan sementara" +
     "</footer></main>";
   clock();
   if (page === "home") dashboard();
@@ -300,7 +313,7 @@ function dashboard() {
       .slice(0, 5)
       .map(
         (r) =>
-          '<div class="task"><button data-check="' +
+          '<div class="task"><button class="action-icon action-complete" title="Tandai selesai" data-check="' +
           r[0] +
           '" aria-label="Tandai selesai">' +
           ic("CircleCheck") +
@@ -311,12 +324,10 @@ function dashboard() {
           "<small>" +
           (r[2] < today() ? "Terlambat · " : "") +
           date(r[2]) +
-          '</small></button><span class="pill">' +
-          r[3] +
-          "</span></div>",
+          '</small></button>' + statusBadge(r[3]) + "</div>",
       )
       .join("") +
-    '<button class="add" data-action="task">+ Tambah tugas</button></article>';
+    '<button class="add action-create-ghost" data-action="task">+ Tambah tugas</button></article>';
 }
 const hints = {
   timeline: "Urut berdasarkan tenggat terdekat.",
@@ -355,9 +366,9 @@ function list() {
           .join("") +
         "</select>"
       : "") +
-    '<button class="secondary" data-action="csv">' +
+    '<button class="secondary action-export" data-action="csv">' +
     ic("Download") +
-    ' CSV</button><button class="primary" data-action="new">' +
+    ' CSV</button><button class="primary action-create" data-action="new">' +
     ic("Plus") +
     ' Tambah</button></div><div id="table"></div></article>';
   $("#find").oninput = (e) => {
@@ -425,15 +436,17 @@ function rows() {
                   ? rp(+v)
                   : f[i].endsWith(":date")
                     ? date(v)
-                    : esc(v || "–")) +
+                    : ["Prioritas","Status","RSVP","Jenis","Pihak"].includes(labels[i])
+                      ? statusBadge(v)
+                      : esc(v || "–")) +
                 "</td>",
             )
             .join("") +
-          '<td><button aria-label="Edit" data-edit="' +
+          '<td class="row-actions"><button class="action-icon action-edit" aria-label="Edit" title="Edit data" data-edit="' +
           selected[j][0] +
           '">' +
           ic("Pencil") +
-          '</button><button aria-label="Hapus" data-delete="' +
+          '</button><button class="action-icon action-delete" aria-label="Hapus" title="Hapus data" data-delete="' +
           selected[j][0] +
           '">' +
           ic("Trash2") +
@@ -474,7 +487,7 @@ function modal(title, html, label, fn) {
     ic("X") +
     "</button></div>" +
     html +
-    '<p id="error" role="alert"></p><button class="primary">' +
+    '<p id="error" role="alert"></p><button class="primary'+(label.toLowerCase().startsWith("hapus")?' danger-confirm':'')+'">' +
     label +
     "</button></form>";
   $("dialog form").onsubmit = (e) => {
@@ -587,7 +600,7 @@ function edit(k, id, prefill, hint="") {
 }
 function samplePlan(){
  const d=empty();
- d.profile=[["sample-profile","Rencana Pernikahan",today(150),"09:00","WIB","Gedung acara · Bandung (ilustrasi)"]];
+ d.profile=[["sample-profile","Neo & Ney",today(150),"09:00","WIB","Gedung acara · Bandung (ilustrasi)"]];
  d.budget=[
  ["b1","Katering","32000000"],["b2","Venue","18000000"],["b3","Dekorasi","12000000"],["b4","Busana & rias","8500000"],["b5","Foto & video","7000000"],["b6","Undangan & suvenir","5000000"],["b7","Hantaran","4000000"],["b8","Administrasi & cadangan","3500000"]];
  d.tx=[
@@ -599,7 +612,7 @@ function samplePlan(){
  ["t5","DP dokumentasi",today(-7),"Pengeluaran","b5","2000000"],
  ["t6","Pesanan undangan",today(-3),"Pengeluaran","b6","1500000"]];
  d.timeline=[
- ["a1","Tentukan anggaran dan prioritas",today(-20),"Tinggi","Selesai"],["a2","Survei dan booking gedung",today(-14),"Tinggi","Selesai"],["a3","Tentukan tema dan palet warna",today(-10),"Sedang","Selesai"],["a4","Susun daftar tamu",today(7),"Tinggi","Proses"],["a5","Konfirmasi paket katering",today(14),"Tinggi","Proses"],["a6","Fitting busana akad",today(27),"Sedang","Belum"],["a7","Hubungi KUA tujuan",today(35),"Tinggi","Belum"],["a8","Finalisasi visual undangan",today(50),"Sedang","Belum"],["a9","Konfirmasi RSVP & jumlah porsi",today(130),"Tinggi","Belum"],["a10","Cek susunan acara",today(148),"Tinggi","Belum"]];
+ ["a1","Tentukan anggaran dan prioritas",today(-20),"Tinggi","Selesai"],["a2","Survei dan booking gedung",today(-14),"Tinggi","Selesai"],["a3","Tentukan tema dan palet warna",today(-10),"Sedang","Selesai"],["a4","Susun daftar tamu",today(7),"Tinggi","Proses"],["a5","Konfirmasi paket katering",today(14),"Tinggi","Proses"],["a6","Fitting busana akad",today(27),"Sedang","Belum"],["a7","Hubungi KUA tujuan",today(35),"Tinggi","Belum"],["a8","Finalisasi visual undangan",today(50),"Rendah","Belum"],["a9","Konfirmasi RSVP & jumlah porsi",today(130),"Tinggi","Belum"],["a10","Cek susunan acara",today(148),"Tinggi","Belum"]];
  d.vendor=[
  ["v1","Vendor Venue A","Gedung resepsi","","18000000","Booking"],["v2","Vendor Katering B","Prasmanan & konsumsi","","32000000","Booking"],["v3","Vendor Dekorasi C","Pelaminan & bunga","","12000000","Booking"],["v4","Vendor Dokumentasi D","Foto & video","","7000000","Booking"],["v5","Vendor Busana E","Rias & pakaian","","8500000","Survei"]];
  d.gift=[["h1","Perlengkapan ibadah","1","600000","Dikemas"],["h2","Busana","2","800000","Dibeli"],["h3","Perawatan pribadi","1","900000","Dicari"],["h4","Aksesori","1","450000","Dicari"],["h5","Kotak hantaran","5","500000","Dibeli"]];
@@ -649,7 +662,7 @@ function receiptDialog(){
  };
 }
 function settingsPanel(){
- return '<article class="settings-card"><h2>Mode demo</h2><p>Semua informasi fiktif. Perubahan ditahan di memori halaman dan hilang saat dimuat ulang. Tidak ada akses ke data rencana pribadi.</p><button class="secondary" data-action="reset">Reset simulasi</button></article>';
+ return '<article class="settings-card"><h2>Mode demo</h2><p>Semua informasi fiktif. Perubahan ditahan di memori halaman dan hilang saat dimuat ulang. Tidak ada akses ke data rencana pribadi.</p><button class="secondary" data-action="reset">Kembalikan data awal</button></article>';
 }
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-action],button");

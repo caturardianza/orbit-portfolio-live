@@ -41,6 +41,19 @@ let data,
 function empty() {
   return Object.fromEntries(Object.keys(W).map((k) => [k, []]));
 }
+// Visual status vocabulary shared by both planner entry points.
+const statusTone = Object.freeze({
+  "Tinggi":"rose","Sedang":"amber","Rendah":"sky",
+  "Belum":"slate","Proses":"amber","Selesai":"green",
+  "Survei":"slate","Booking":"sky","Lunas":"green",
+  "Dicari":"slate","Dibeli":"lavender","Dikemas":"green",
+  "Lengkap":"green","Menunggu":"amber","Hadir":"green","Tidak hadir":"rose",
+  "Pengeluaran":"rose","Tabungan":"green","CPP":"sky","CPW":"lavender","Bersama":"green"
+});
+function statusBadge(value){
+  const tone=Object.hasOwn(statusTone,value)?statusTone[value]:"slate";
+  return '<span class="status-badge tone-'+tone+'"><i aria-hidden="true"></i>'+esc(value)+'</span>';
+}
 function toast(s) {
   clearTimeout(timer);
   $("output").textContent = s;
@@ -383,7 +396,7 @@ function dashboard() {
       .slice(0, 5)
       .map(
         (r) =>
-          '<div class="task"><button data-check="' +
+          '<div class="task"><button class="action-icon action-complete" title="Tandai selesai" data-check="' +
           r[0] +
           '" aria-label="Tandai selesai">' +
           ic("CircleCheck") +
@@ -394,12 +407,10 @@ function dashboard() {
           "<small>" +
           (r[2] < today() ? "Terlambat · " : "") +
           date(r[2]) +
-          '</small></button><span class="pill">' +
-          r[3] +
-          "</span></div>",
+          '</small></button>' + statusBadge(r[3]) + "</div>",
       )
       .join("") +
-    '<button class="add" data-action="task">+ Tambah tugas</button></article>';
+    '<button class="add action-create-ghost" data-action="task">+ Tambah tugas</button></article>';
 }
 const hints = {
   timeline: "Urut berdasarkan tenggat terdekat.",
@@ -438,9 +449,9 @@ function list() {
           .join("") +
         "</select>"
       : "") +
-    '<button class="secondary" data-action="csv">' +
+    '<button class="secondary action-export" data-action="csv">' +
     ic("Download") +
-    ' CSV</button><button class="primary" data-action="new">' +
+    ' CSV</button><button class="primary action-create" data-action="new">' +
     ic("Plus") +
     ' Tambah</button></div><div id="table"></div></article>';
   $("#find").oninput = (e) => {
@@ -508,15 +519,17 @@ function rows() {
                   ? rp(+v)
                   : f[i].endsWith(":date")
                     ? date(v)
-                    : esc(v || "–")) +
+                    : ["Prioritas","Status","RSVP","Jenis","Pihak"].includes(labels[i])
+                      ? statusBadge(v)
+                      : esc(v || "–")) +
                 "</td>",
             )
             .join("") +
-          '<td><button aria-label="Edit" data-edit="' +
+          '<td class="row-actions"><button class="action-icon action-edit" aria-label="Edit" title="Edit data" data-edit="' +
           selected[j][0] +
           '">' +
           ic("Pencil") +
-          '</button><button aria-label="Hapus" data-delete="' +
+          '</button><button class="action-icon action-delete" aria-label="Hapus" title="Hapus data" data-delete="' +
           selected[j][0] +
           '">' +
           ic("Trash2") +
@@ -557,7 +570,7 @@ function modal(title, html, label, fn) {
     ic("X") +
     "</button></div>" +
     html +
-    '<p id="error" role="alert"></p><button class="primary">' +
+    '<p id="error" role="alert"></p><button class="primary'+(label.toLowerCase().startsWith("hapus")?' danger-confirm':'')+'">' +
     label +
     "</button></form>";
   $("dialog form").onsubmit = (e) => {
